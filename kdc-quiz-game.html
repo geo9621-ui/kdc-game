@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KDC 번호 맞추기 게임 — 글벗도서관</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF8F0;
+    --primary: #FF6B35;
+    --secondary: #4ECDC4;
+    --accent: #FFE66D;
+    --dark: #2D3047;
+    --green: #6BCB77;
+    --red: #FF6B6B;
+    --card: #ffffff;
+    --shadow: 0 6px 24px rgba(45,48,71,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nanum Gothic', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px;
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(78,205,196,0.12) 0%, transparent 50%),
+      radial-gradient(circle at 90% 80%, rgba(255,107,53,0.10) 0%, transparent 50%);
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .logo {
+    font-family: 'Jua', sans-serif;
+    font-size: 13px;
+    color: var(--primary);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    opacity: 0.8;
+  }
+  h1 {
+    font-family: 'Jua', sans-serif;
+    font-size: clamp(28px, 6vw, 42px);
+    color: var(--dark);
+    line-height: 1.1;
+  }
+  h1 span {
+    color: var(--primary);
+    display: inline-block;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: #888;
+    margin-top: 6px;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  /* ─── MODE SELECTOR ─── */
+  #start-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 440px;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .mode-label {
+    font-family: 'Jua', sans-serif;
+    font-size: 17px;
+    color: var(--dark);
+    margin-bottom: 4px;
+  }
+
+  .mode-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .mode-card {
+    background: var(--card);
+    border: 3px solid transparent;
+    border-radius: 20px;
+    padding: 20px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+  }
+  .mode-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(45,48,71,0.16); }
+  .mode-card.selected { border-color: var(--primary); background: #FFF2EC; }
+  .mode-card .emoji { font-size: 36px; display: block; margin-bottom: 8px; }
+  .mode-card .mode-title { font-family: 'Jua', sans-serif; font-size: 15px; color: var(--dark); }
+  .mode-card .mode-desc { font-size: 11px; color: #aaa; margin-top: 4px; }
+
+  .difficulty-row {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+  .diff-btn {
+    flex: 1;
+    padding: 12px 0;
+    border: 3px solid #e0e0e0;
+    border-radius: 14px;
+    background: white;
+    font-family: 'Jua', sans-serif;
+    font-size: 14px;
+    color: #888;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .diff-btn.selected { border-color: var(--secondary); color: var(--secondary); background: #F0FFFE; }
+  .diff-btn:hover { transform: translateY(-2px); }
+
+  .start-btn {
+    width: 100%;
+    padding: 18px;
+    background: var(--primary);
+    color: white;
+    font-family: 'Jua', sans-serif;
+    font-size: 22px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #c94e1f;
+    transition: all 0.15s;
+    letter-spacing: 1px;
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #c94e1f; }
+  .start-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #c94e1f; }
+
+  /* ─── KDC CHEAT SHEET ─── */
+  .cheatsheet {
+    width: 100%;
+    max-width: 440px;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-top: 4px;
+  }
+  .cheatsheet summary {
+    font-family: 'Jua', sans-serif;
+    font-size: 15px;
+    color: var(--dark);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cheatsheet summary::after { content: '▾'; margin-left: auto; color: var(--primary); }
+  details[open] summary::after { content: '▴'; }
+  .cs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .cs-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: var(--bg);
+    border-radius: 10px;
+    font-size: 13px;
+  }
+  .cs-num {
+    font-family: 'Jua', sans-serif;
+    font-size: 15px;
+    color: var(--primary);
+    min-width: 36px;
+  }
+
+  /* ─── GAME SCREEN ─── */
+  #game-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    max-width: 480px;
+    animation: fadeUp 0.4s ease;
+  }
+
+  /* Scoreboard */
+  .scoreboard {
+    display: flex;
+    width: 100%;
+    gap: 10px;
+  }
+  .score-box {
+    flex: 1;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .score-box .s-label {
+    font-size: 11px;
+    color: #aaa;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .score-box .s-val {
+    font-family: 'Jua', sans-serif;
+    font-size: 26px;
+    color: var(--dark);
+    line-height: 1.1;
+  }
+  .score-box.streak .s-val { color: var(--primary); }
+
+  /* Progress bar */
+  .progress-wrap {
+    width: 100%;
+    height: 10px;
+    background: #e8e8e8;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--secondary), var(--primary));
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+
+  /* Question card */
+  .q-card {
+    width: 100%;
+    background: var(--dark);
+    border-radius: 24px;
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(45,48,71,0.25);
+    position: relative;
+    overflow: hidden;
+  }
+  .q-card::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .q-type-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.7);
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  .q-num {
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 10px;
+  }
+  .q-main {
+    font-family: 'Jua', sans-serif;
+    font-size: clamp(32px, 8vw, 52px);
+    color: white;
+    line-height: 1.1;
+    animation: popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+  /* Answer choices */
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .choice-btn {
+    background: var(--card);
+    border: 3px solid transparent;
+    border-radius: 18px;
+    padding: 18px 12px;
+    font-family: 'Jua', sans-serif;
+    font-size: clamp(16px, 4vw, 20px);
+    color: var(--dark);
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .choice-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    border-color: var(--secondary);
+    box-shadow: 0 10px 28px rgba(78,205,196,0.25);
+  }
+  .choice-btn:disabled { cursor: default; }
+  .choice-btn.correct {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+    animation: correctPop 0.4s ease;
+  }
+  .choice-btn.wrong {
+    background: var(--red);
+    border-color: var(--red);
+    color: white;
+    animation: shake 0.4s ease;
+  }
+  .choice-btn.reveal {
+    background: rgba(107,203,119,0.15);
+    border-color: var(--green);
+  }
+
+  @keyframes correctPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* Timer bar */
+  .timer-track {
+    width: 100%;
+    height: 8px;
+    background: #e8e8e8;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .timer-fill {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 1s linear, background 1s linear;
+  }
+
+  /* Feedback toast */
+  .feedback {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: var(--dark);
+    color: white;
+    font-family: 'Jua', sans-serif;
+    font-size: 18px;
+    padding: 12px 28px;
+    border-radius: 50px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    transition: transform 0.35s cubic-bezier(0.175,0.885,0.32,1.275);
+    z-index: 999;
+    white-space: nowrap;
+  }
+  .feedback.show { transform: translateX(-50%) translateY(0); }
+  .feedback.correct-fb { background: var(--green); }
+  .feedback.wrong-fb   { background: var(--red); }
+
+  /* ─── RESULT SCREEN ─── */
+  #result-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    max-width: 440px;
+    animation: fadeUp 0.5s ease;
+    text-align: center;
+  }
+
+  .result-trophy {
+    font-size: 80px;
+    animation: trophySpin 0.8s cubic-bezier(0.175,0.885,0.32,1.275);
+  }
+  @keyframes trophySpin {
+    from { transform: rotate(-30deg) scale(0); opacity: 0; }
+    to   { transform: rotate(0) scale(1);   opacity: 1; }
+  }
+
+  .result-title {
+    font-family: 'Jua', sans-serif;
+    font-size: 32px;
+    color: var(--dark);
+  }
+  .result-score-big {
+    font-family: 'Jua', sans-serif;
+    font-size: 64px;
+    color: var(--primary);
+    line-height: 1;
+  }
+  .result-score-big span { font-size: 24px; color: #aaa; }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    width: 100%;
+  }
+  .r-stat {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 14px 10px;
+    box-shadow: var(--shadow);
+  }
+  .r-stat .rs-val { font-family: 'Jua', sans-serif; font-size: 28px; color: var(--dark); }
+  .r-stat .rs-label { font-size: 11px; color: #aaa; margin-top: 2px; }
+
+  .result-comment {
+    background: var(--accent);
+    border-radius: 16px;
+    padding: 14px 20px;
+    font-family: 'Jua', sans-serif;
+    font-size: 16px;
+    color: var(--dark);
+    width: 100%;
+  }
+
+  .kdc-review {
+    width: 100%;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .kdc-review h3 {
+    font-family: 'Jua', sans-serif;
+    font-size: 16px;
+    color: var(--dark);
+    margin-bottom: 10px;
+  }
+  .review-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+  .review-item.r-wrong { background: #FFF0F0; }
+  .review-item.r-right { background: #F0FFF4; }
+  .review-item .ri-num { font-family: 'Jua', sans-serif; font-size: 16px; color: var(--primary); min-width: 40px; }
+  .review-item .ri-name { color: var(--dark); }
+  .review-item .ri-icon { font-size: 16px; }
+
+  .action-btns {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+  }
+  .btn-retry {
+    flex: 1;
+    padding: 16px;
+    background: var(--primary);
+    color: white;
+    font-family: 'Jua', sans-serif;
+    font-size: 18px;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #c94e1f;
+    transition: all 0.15s;
+  }
+  .btn-retry:hover { transform: translateY(-2px); }
+  .btn-retry:active { transform: translateY(3px); box-shadow: 0 2px 0 #c94e1f; }
+  .btn-menu {
+    flex: 1;
+    padding: 16px;
+    background: white;
+    color: var(--dark);
+    font-family: 'Jua', sans-serif;
+    font-size: 18px;
+    border: 3px solid #e8e8e8;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-menu:hover { border-color: var(--secondary); color: var(--secondary); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    pointer-events: none;
+    animation: confettiFall linear forwards;
+    z-index: 1000;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) rotate(0deg);   opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- FEEDBACK TOAST -->
+<div class="feedback" id="feedback">✅ 정답!</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">📚 글벗도서관</div>
+  <h1>KDC <span>번호</span> 퀴즈</h1>
+  <p class="subtitle">한국십진분류법 000–900 마스터하기</p>
+</header>
+
+<!-- START SCREEN -->
+<div id="start-screen">
+  <p class="mode-label">🎮 게임 모드 선택</p>
+  <div class="mode-cards">
+    <div class="mode-card selected" data-mode="num2name" onclick="selectMode(this,'num2name')">
+      <span class="emoji">🔢→📖</span>
+      <div class="mode-title">번호 → 이름</div>
+      <div class="mode-desc">숫자 보고 분류 맞추기</div>
+    </div>
+    <div class="mode-card" data-mode="name2num" onclick="selectMode(this,'name2num')">
+      <span class="emoji">📖→🔢</span>
+      <div class="mode-title">이름 → 번호</div>
+      <div class="mode-desc">분류 보고 번호 맞추기</div>
+    </div>
+  </div>
+  <div class="mode-cards" style="margin-top:-4px">
+    <div class="mode-card" data-mode="mix" onclick="selectMode(this,'mix')">
+      <span class="emoji">🎲</span>
+      <div class="mode-title">랜덤 섞기</div>
+      <div class="mode-desc">두 가지 섞어서!</div>
+    </div>
+    <div class="mode-card" data-mode="sub" onclick="selectMode(this,'sub')">
+      <span class="emoji">🔍</span>
+      <div class="mode-title">세부 분류</div>
+      <div class="mode-desc">010, 020… 상세 번호</div>
+    </div>
+  </div>
+
+  <p class="mode-label" style="margin-top:4px">⚡ 난이도</p>
+  <div class="difficulty-row">
+    <button class="diff-btn selected" data-diff="easy" onclick="selectDiff(this,'easy')">🐥 쉬움<br><small style="font-size:10px">15초</small></button>
+    <button class="diff-btn" data-diff="normal" onclick="selectDiff(this,'normal')">🐯 보통<br><small style="font-size:10px">10초</small></button>
+    <button class="diff-btn" data-diff="hard" onclick="selectDiff(this,'hard')">🦅 어려움<br><small style="font-size:10px">6초</small></button>
+  </div>
+
+  <button class="start-btn" onclick="startGame()">게임 시작! 🚀</button>
+
+  <details class="cheatsheet">
+    <summary>📋 KDC 분류표 보기</summary>
+    <div class="cs-grid" id="cs-grid"></div>
+  </details>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen">
+  <div class="scoreboard">
+    <div class="score-box">
+      <div class="s-label">점수</div>
+      <div class="s-val" id="score-display">0</div>
+    </div>
+    <div class="score-box streak">
+      <div class="s-label">연속 정답</div>
+      <div class="s-val" id="streak-display">🔥 0</div>
+    </div>
+    <div class="score-box">
+      <div class="s-label">문제</div>
+      <div class="s-val" id="qcount-display">1/10</div>
+    </div>
+  </div>
+
+  <div class="timer-track">
+    <div class="timer-fill" id="timer-fill" style="width:100%;background:var(--green)"></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-type-badge" id="q-type-badge">번호 → 이름</div>
+    <div class="q-num" id="q-num">문제 1 / 10</div>
+    <div class="q-main" id="q-main">000</div>
+  </div>
+
+  <div class="choices" id="choices"></div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen">
+  <div class="result-trophy" id="result-trophy">🏆</div>
+  <div class="result-title" id="result-title">훌륭해요!</div>
+  <div class="result-score-big"><span id="r-correct">8</span><span>/10</span></div>
+  <div class="result-stats">
+    <div class="r-stat">
+      <div class="rs-val" id="r-score">800</div>
+      <div class="rs-label">총 점수</div>
+    </div>
+    <div class="r-stat">
+      <div class="rs-val" id="r-acc">80%</div>
+      <div class="rs-label">정답률</div>
+    </div>
+    <div class="r-stat">
+      <div class="rs-val" id="r-streak">5</div>
+      <div class="rs-label">최고 연속</div>
+    </div>
+  </div>
+  <div class="result-comment" id="result-comment">KDC 박사가 될 거야! 📚</div>
+  <div class="kdc-review" id="kdc-review"></div>
+  <div class="action-btns">
+    <button class="btn-retry" onclick="retryGame()">🔄 다시 하기</button>
+    <button class="btn-menu" onclick="goMenu()">🏠 처음으로</button>
+  </div>
+</div>
+
+<script>
+// ─── DATA ──────────────────────────────────────────────────────
+const KDC_MAIN = [
+  { num: '000', name: '총류',    emoji: '📚', desc: '백과사전, 도서관학' },
+  { num: '100', name: '철학',    emoji: '🤔', desc: '철학, 심리학, 윤리학' },
+  { num: '200', name: '종교',    emoji: '🙏', desc: '불교, 기독교, 이슬람교' },
+  { num: '300', name: '사회과학', emoji: '🏛️', desc: '정치, 경제, 사회, 교육' },
+  { num: '400', name: '자연과학', emoji: '🔬', desc: '수학, 물리, 화학, 생물' },
+  { num: '500', name: '기술과학', emoji: '⚙️', desc: '의학, 공학, 농업, 가정' },
+  { num: '600', name: '예술',    emoji: '🎨', desc: '미술, 음악, 스포츠, 게임' },
+  { num: '700', name: '언어',    emoji: '💬', desc: '한국어, 영어, 일본어' },
+  { num: '800', name: '문학',    emoji: '📖', desc: '시, 소설, 수필, 희곡' },
+  { num: '900', name: '역사',    emoji: '🏺', desc: '한국사, 세계사, 지리' },
+];
+
+const KDC_SUB = [
+  { num: '010', name: '도서관학',    emoji: '🏛️' },
+  { num: '020', name: '문헌정보학',  emoji: '📋' },
+  { num: '030', name: '백과사전',    emoji: '📕' },
+  { num: '040', name: '강연·수필집', emoji: '🗣️' },
+  { num: '050', name: '일반연속간행물', emoji: '📰' },
+  { num: '060', name: '일반학회',    emoji: '🏫' },
+  { num: '110', name: '형이상학',    emoji: '✨' },
+  { num: '120', name: '인식론',      emoji: '💡' },
+  { num: '140', name: '철학의 특수분야', emoji: '🔮' },
+  { num: '150', name: '논리학',      emoji: '⚖️' },
+  { num: '160', name: '심리학',      emoji: '🧠' },
+  { num: '170', name: '윤리학',      emoji: '🌿' },
+  { num: '180', name: '동양철학',    emoji: '☯️' },
+  { num: '190', name: '서양철학',    emoji: '🏛️' },
+  { num: '210', name: '비교종교학',  emoji: '🕊️' },
+  { num: '220', name: '불교',        emoji: '🪷' },
+  { num: '230', name: '기독교',      emoji: '✝️' },
+  { num: '240', name: '도교',        emoji: '🌀' },
+  { num: '250', name: '천도교',      emoji: '🌸' },
+  { num: '260', name: '힌두교',      emoji: '🕉️' },
+  { num: '270', name: '이슬람교',    emoji: '🌙' },
+  { num: '310', name: '통계학',      emoji: '📊' },
+  { num: '320', name: '경제학',      emoji: '💰' },
+  { num: '330', name: '사회학',      emoji: '👥' },
+  { num: '340', name: '정치학',      emoji: '🗳️' },
+  { num: '350', name: '행정학',      emoji: '🏢' },
+  { num: '360', name: '법학',        emoji: '⚖️' },
+  { num: '370', name: '교육학',      emoji: '🎓' },
+  { num: '380', name: '풍속·민속학', emoji: '🎎' },
+  { num: '390', name: '국방·군사학', emoji: '🛡️' },
+  { num: '410', name: '수학',        emoji: '➗' },
+  { num: '420', name: '물리학',      emoji: '⚛️' },
+  { num: '430', name: '화학',        emoji: '🧪' },
+  { num: '440', name: '천문학',      emoji: '🔭' },
+  { num: '450', name: '지학',        emoji: '🌍' },
+  { num: '460', name: '광물학',      emoji: '💎' },
+  { num: '470', name: '생명과학',    emoji: '🧬' },
+  { num: '480', name: '식물학',      emoji: '🌱' },
+  { num: '490', name: '동물학',      emoji: '🦁' },
+  { num: '510', name: '의학',        emoji: '🏥' },
+  { num: '520', name: '농업',        emoji: '🌾' },
+  { num: '530', name: '공학',        emoji: '🔧' },
+  { num: '540', name: '건축',        emoji: '🏗️' },
+  { num: '550', name: '전기공학',    emoji: '⚡' },
+  { num: '560', name: '화학공학',    emoji: '🏭' },
+  { num: '570', name: '제조업',      emoji: '🏭' },
+  { num: '580', name: '가정학',      emoji: '🏠' },
+  { num: '590', name: '통신·운수',   emoji: '🚀' },
+  { num: '610', name: '건축술·조각', emoji: '🗿' },
+  { num: '620', name: '회화',        emoji: '🎨' },
+  { num: '630', name: '사진예술',    emoji: '📷' },
+  { num: '640', name: '음악',        emoji: '🎵' },
+  { num: '650', name: '연극',        emoji: '🎭' },
+  { num: '660', name: '영화',        emoji: '🎬' },
+  { num: '670', name: '스포츠',      emoji: '⚽' },
+  { num: '680', name: '오락·게임',   emoji: '🎮' },
+  { num: '690', name: '기타 예술',   emoji: '✂️' },
+  { num: '710', name: '한국어',      emoji: '🇰🇷' },
+  { num: '720', name: '중국어',      emoji: '🇨🇳' },
+  { num: '730', name: '일본어',      emoji: '🇯🇵' },
+  { num: '740', name: '영어',        emoji: '🇬🇧' },
+  { num: '750', name: '독일어',      emoji: '🇩🇪' },
+  { num: '760', name: '프랑스어',    emoji: '🇫🇷' },
+  { num: '770', name: '스페인어',    emoji: '🇪🇸' },
+  { num: '810', name: '한국문학',    emoji: '🌸' },
+  { num: '820', name: '중국문학',    emoji: '🐉' },
+  { num: '830', name: '일본문학',    emoji: '🗻' },
+  { num: '840', name: '영미문학',    emoji: '📜' },
+  { num: '850', name: '독일문학',    emoji: '🎼' },
+  { num: '860', name: '프랑스문학',  emoji: '🗼' },
+  { num: '910', name: '아시아 역사', emoji: '🏯' },
+  { num: '920', name: '유럽 역사',   emoji: '🏰' },
+  { num: '930', name: '아프리카 역사', emoji: '🌍' },
+  { num: '940', name: '북아메리카 역사', emoji: '🗽' },
+  { num: '950', name: '남아메리카 역사', emoji: '🌎' },
+  { num: '960', name: '오세아니아 역사', emoji: '🦘' },
+  { num: '980', name: '지리',        emoji: '🗺️' },
+  { num: '990', name: '전기',        emoji: '👑' },
+];
+
+// ─── STATE ─────────────────────────────────────────────────────
+let mode = 'num2name';
+let difficulty = 'easy';
+let questions = [];
+let current = 0;
+let score = 0;
+let streak = 0;
+let maxStreak = 0;
+let correctCount = 0;
+let answered = false;
+let timerInterval = null;
+let timeLeft = 15;
+let totalTime = 15;
+let questionLog = [];
+
+const TOTAL_Q = 10;
+const SCORE_PER_Q = 100;
+
+// ─── INIT ───────────────────────────────────────────────────────
+function buildCheatSheet() {
+  const grid = document.getElementById('cs-grid');
+  KDC_MAIN.forEach(k => {
+    grid.innerHTML += `<div class="cs-item"><span class="cs-num">${k.num}</span><span>${k.emoji} ${k.name}</span></div>`;
+  });
+}
+buildCheatSheet();
+
+function selectMode(el, val) {
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  mode = val;
+}
+function selectDiff(el, val) {
+  document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  difficulty = val;
+}
+
+// ─── GAME LOGIC ─────────────────────────────────────────────────
+function getTimeLimit() {
+  return { easy: 15, normal: 10, hard: 6 }[difficulty];
+}
+
+function buildQuestions() {
+  const pool = (mode === 'sub') ? KDC_SUB : KDC_MAIN;
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  const selected = shuffled.slice(0, TOTAL_Q);
+
+  return selected.map(item => {
+    const qMode = (mode === 'mix')
+      ? (Math.random() < 0.5 ? 'num2name' : 'name2num')
+      : (mode === 'sub' ? (Math.random() < 0.5 ? 'num2name' : 'name2num') : mode);
+
+    const wrongs = pool.filter(p => p.num !== item.num)
+      .sort(() => Math.random() - 0.5).slice(0, 3);
+
+    const choices = [item, ...wrongs].sort(() => Math.random() - 0.5);
+
+    return { item, qMode, choices };
+  });
+}
+
+function startGame() {
+  questions = buildQuestions();
+  current = 0; score = 0; streak = 0; maxStreak = 0;
+  correctCount = 0; questionLog = [];
+
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  const gs = document.getElementById('game-screen');
+  gs.style.display = 'flex';
+
+  loadQuestion();
+}
+
+function loadQuestion() {
+  if (current >= TOTAL_Q) { showResult(); return; }
+  answered = false;
+
+  const q = questions[current];
+  const { item, qMode, choices } = q;
+
+  // Update progress
+  document.getElementById('progress-bar').style.width = `${(current / TOTAL_Q) * 100}%`;
+  document.getElementById('q-num').textContent = `문제 ${current + 1} / ${TOTAL_Q}`;
+  document.getElementById('qcount-display').textContent = `${current + 1}/${TOTAL_Q}`;
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('streak-display').textContent = `🔥 ${streak}`;
+
+  // Question type
+  const badge = document.getElementById('q-type-badge');
+  badge.textContent = qMode === 'num2name' ? '🔢 번호 → 이름' : '📖 이름 → 번호';
+
+  // Question text
+  const qMain = document.getElementById('q-main');
+  qMain.style.animation = 'none';
+  void qMain.offsetWidth;
+  qMain.style.animation = 'popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275)';
+
+  if (qMode === 'num2name') {
+    qMain.textContent = item.num;
+  } else {
+    qMain.textContent = item.emoji + ' ' + item.name;
+  }
+
+  // Build choices
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = qMode === 'num2name' ? (c.emoji + ' ' + c.name) : c.num;
+    btn.onclick = () => handleAnswer(btn, c, item, qMode);
+    choicesEl.appendChild(btn);
+  });
+
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  totalTime = getTimeLimit();
+  timeLeft = totalTime;
+  updateTimerBar();
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerBar();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      if (!answered) timeUp();
+    }
+  }, 1000);
+}
+
+function updateTimerBar() {
+  const fill = document.getElementById('timer-fill');
+  const pct = (timeLeft / totalTime) * 100;
+  fill.style.width = pct + '%';
+  fill.style.background = pct > 60 ? 'var(--green)' : pct > 30 ? '#FFD166' : 'var(--red)';
+}
+
+function timeUp() {
+  answered = true;
+  streak = 0;
+  document.getElementById('streak-display').textContent = `🔥 0`;
+  const q = questions[current];
+  revealCorrect(q.item, q.qMode);
+  questionLog.push({ item: q.item, correct: false });
+  showFeedback('⏰ 시간 초과!', 'wrong-fb');
+  setTimeout(nextQuestion, 1800);
+}
+
+function handleAnswer(btn, chosen, correct, qMode) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+
+  const isCorrect = chosen.num === correct.num;
+  const btns = document.querySelectorAll('.choice-btn');
+  btns.forEach(b => b.disabled = true);
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    const timeBonus = Math.floor((timeLeft / totalTime) * 50);
+    const earned = SCORE_PER_Q + timeBonus + (streak * 10);
+    score += earned;
+    streak++;
+    maxStreak = Math.max(maxStreak, streak);
+    correctCount++;
+    document.getElementById('score-display').textContent = score;
+    document.getElementById('streak-display').textContent = `🔥 ${streak}`;
+    questionLog.push({ item: correct, correct: true });
+    showFeedback(streak >= 3 ? `🔥 ${streak}연속 정답!` : '✅ 정답!', 'correct-fb');
+  } else {
+    btn.classList.add('wrong');
+    streak = 0;
+    document.getElementById('streak-display').textContent = `🔥 0`;
+    revealCorrect(correct, qMode);
+    questionLog.push({ item: correct, correct: false });
+    showFeedback('❌ 틀렸어요!', 'wrong-fb');
+  }
+
+  setTimeout(nextQuestion, 1600);
+}
+
+function revealCorrect(correct, qMode) {
+  const btns = document.querySelectorAll('.choice-btn');
+  btns.forEach(btn => {
+    const text = btn.textContent.trim();
+    const isCorrectBtn = (qMode === 'num2name')
+      ? text.includes(correct.name)
+      : text === correct.num;
+    if (isCorrectBtn) btn.classList.add('reveal');
+  });
+}
+
+function nextQuestion() {
+  current++;
+  loadQuestion();
+}
+
+function showFeedback(msg, cls) {
+  const fb = document.getElementById('feedback');
+  fb.textContent = msg;
+  fb.className = 'feedback ' + cls + ' show';
+  setTimeout(() => fb.classList.remove('show'), 1400);
+}
+
+// ─── RESULT ─────────────────────────────────────────────────────
+function showResult() {
+  clearInterval(timerInterval);
+  document.getElementById('game-screen').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'flex';
+
+  const acc = Math.round((correctCount / TOTAL_Q) * 100);
+  document.getElementById('r-correct').textContent = correctCount;
+  document.getElementById('r-score').textContent = score;
+  document.getElementById('r-acc').textContent = acc + '%';
+  document.getElementById('r-streak').textContent = maxStreak;
+
+  // Trophy & title
+  const trophy = document.getElementById('result-trophy');
+  const title = document.getElementById('result-title');
+  const comment = document.getElementById('result-comment');
+
+  if (acc === 100) {
+    trophy.textContent = '🏆'; title.textContent = '완벽해요!';
+    comment.textContent = '10문제 전부 맞혔어요! KDC 박사 인정!! 📚✨';
+    launchConfetti();
+  } else if (acc >= 80) {
+    trophy.textContent = '🥇'; title.textContent = '훌륭해요!';
+    comment.textContent = '거의 다 맞혔어요! 조금만 더 연습하면 완벽! 💪';
+  } else if (acc >= 60) {
+    trophy.textContent = '🥈'; title.textContent = '잘했어요!';
+    comment.textContent = 'KDC를 꽤 잘 알고 있네요! 복습하면 더 좋아질 거예요 😊';
+  } else if (acc >= 40) {
+    trophy.textContent = '🥉'; title.textContent = '계속 도전!';
+    comment.textContent = '분류표를 보면서 다시 한번 도전해봐요! 화이팅 🔥';
+  } else {
+    trophy.textContent = '📖'; title.textContent = '더 공부해요!';
+    comment.textContent = 'KDC 분류표를 먼저 천천히 살펴보고 다시 도전! 할 수 있어요 💛';
+  }
+
+  // Review
+  const rev = document.getElementById('kdc-review');
+  const wrongs = questionLog.filter(q => !q.correct);
+  if (wrongs.length === 0) {
+    rev.innerHTML = '<h3>✅ 오답이 없어요! 완벽합니다!</h3>';
+  } else {
+    let html = '<h3>📝 틀린 문제 복습</h3>';
+    wrongs.forEach(q => {
+      html += `<div class="review-item r-wrong">
+        <span class="ri-num">${q.item.num}</span>
+        <span class="ri-name">${q.item.emoji} ${q.item.name}</span>
+        <span class="ri-icon">❌</span>
+      </div>`;
+    });
+    rev.innerHTML = html;
+  }
+}
+
+function retryGame() {
+  document.getElementById('result-screen').style.display = 'none';
+  startGame();
+}
+
+function goMenu() {
+  clearInterval(timerInterval);
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'flex';
+}
+
+// ─── CONFETTI ────────────────────────────────────────────────────
+function launchConfetti() {
+  const colors = ['#FF6B35','#4ECDC4','#FFE66D','#6BCB77','#FF6B6B','#A29BFE'];
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.cssText = `
+      left:${Math.random()*100}vw;
+      top:-20px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      width:${6+Math.random()*8}px;
+      height:${6+Math.random()*8}px;
+      animation-duration:${2+Math.random()*2}s;
+      animation-delay:${Math.random()*0.8}s;
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+    `;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 4000);
+  }
+}
+</script>
+</body>
+</html>
